@@ -1,0 +1,62 @@
+# Template file for 'vrcx'
+pkgname=vrcx
+version=2026.11.14
+revision=1
+archs="x86_64 aarch64"
+build_style=fetch
+depends="alsa-lib gtk+3 libnotify nss libXtst libXScrnSaver xdg-utils"
+short_desc="Friendship management tool for VRChat"
+maintainer="Voxy Lancat <thatcatvoxy@gmail.com>"
+license="MIT"
+homepage="https://github.com/vrcx-team/VRCX"
+
+case "$XBPS_TARGET_MACHINE" in
+	x86_64)
+		_arch=x64
+		checksum=9cdb552e3f43e3ac4ecbdea051e0873b9397a0fe8eea8e8392aa9e30862cea08
+		;;
+	aarch64)
+		_arch=arm64
+		checksum=a757cc7d7a76d0f77aef2a7ba702600385ca815bf3202af9f8e8b09740cefb6b
+		;;
+esac
+
+distfiles="https://github.com/vrcx-team/VRCX/releases/download/v${version}/VRCX_${version}_${_arch}.AppImage"
+nostrip=yes
+
+do_install() {
+	cd "$wrksrc"
+	chmod +x "VRCX_${version}_${_arch}.AppImage"
+	"./VRCX_${version}_${_arch}.AppImage" --appimage-extract
+
+	vmkdir usr/lib/vrcx
+	cp -a squashfs-root/. "$DESTDIR/usr/lib/vrcx/"
+
+	# drop foreign-arch native module so xbps-src doesnt complain about it
+	case "$XBPS_TARGET_MACHINE" in
+		x86_64) rm -rf "$DESTDIR/usr/lib/vrcx/resources/app.asar.unpacked/node_modules/node-api-dotnet/linux-arm64" ;;
+		aarch64) rm -rf "$DESTDIR/usr/lib/vrcx/resources/app.asar.unpacked/node_modules/node-api-dotnet/linux-x64" ;;
+	esac
+
+	vmkdir usr/bin
+	cat > "$DESTDIR/usr/bin/vrcx" <<'EOF'
+#!/bin/sh
+exec /usr/lib/vrcx/AppRun "$@"
+EOF
+	chmod 755 "$DESTDIR/usr/bin/vrcx"
+
+	vmkdir usr/share/applications
+	cat > "$DESTDIR/usr/share/applications/vrcx.desktop" <<'EOF'
+[Desktop Entry]
+Name=VRCX
+Comment=Friendship management tool for VRChat
+Exec=vrcx
+Icon=vrcx
+Terminal=false
+Type=Application
+Categories=Utility;
+MimeType=x-scheme-handler/vrcx;
+EOF
+
+	vinstall squashfs-root/VRCX.png 644 usr/share/pixmaps vrcx.png
+}
