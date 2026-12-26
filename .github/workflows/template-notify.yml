@@ -38,7 +38,7 @@ jobs:
             BASE_REF="$BEFORE_SHA"
           fi
 
-          mapfile -t changed < <(git diff --name-only --diff-filter=AM "$BASE_REF" "$AFTER_SHA" -- 'srcpkgs/*/template')
+          mapfile -t changed < <(git diff --name-only --diff-filter=AM "$BASE_REF" "$AFTER_SHA" -- 'srcpkgs/**/template')
           if [ "${#changed[@]}" -eq 0 ]; then
             echo "No template additions/modifications."
             exit 0
@@ -53,6 +53,7 @@ jobs:
 
           base_ref, after_sha, repo, webhook_url, *files = sys.argv[1:]
           KV_RE = re.compile(r'^\s*([A-Za-z0-9_]+)=(.*)$')
+          TRACKED_KEYS = ("version", "revision", "short_desc", "maintainer", "homepage", "license", "depends", "makedepends", "checksum")
 
           def parse_template(text: str) -> dict:
               data = {}
@@ -66,6 +67,11 @@ jobs:
                   data[key] = val
               return data
 
+          def format_ver(meta: dict) -> str:
+              ver = meta.get("version", "unknown")
+              rev = meta.get("revision")
+              return f"{ver}_{rev}" if rev else ver
+
           def safe_url(url: str):
               return url if url.startswith(("https://", "http://")) else None
 
@@ -74,14 +80,13 @@ jobs:
               parts = path.split("/")
               fallback_pkg = parts[1] if len(parts) > 1 else path
 
-              exists = subprocess.run(
-                  ["git", "cat-file", "-e", f"{base_ref}:{path}"],
-                  stdout=subprocess.DEVNULL,
-                  stderr=subprocess.DEVNULL,
-              ).returncode == 0
-
-              status = "MODIFIED" if exists else "NEW"
-              color = 0x3498DB if exists else 0x2ECC71
+              old_proc = subprocess.run(
+                  ["git", "show", f"{base_ref}:{path}"],
+                  capture_output=True,
+                  text=True,
+                  errors="replace",
+              )
+              exists = old_proc.returncode == 0
 
               raw = subprocess.check_output(
                   ["git", "show", f"{after_sha}:{path}"],
@@ -90,31 +95,55 @@ jobs:
               )
               meta = parse_template(raw)
               pkgname = meta.get("pkgname", fallback_pkg)
-              version = meta.get("version", "unknown")
-              revision = meta.get("revision")
-              version_str = f"{version}_{revision}" if revision else version
+              new_ver = format_ver(meta)
               maintainer = meta.get("maintainer", "unknown")
               homepage = meta.get("homepage", "none")
               homepage_url = safe_url(homepage)
               short_desc = meta.get("short_desc", "")
+
+              fields = [
+                  {"name": "Status", "value": "MODIFIED" if exists else "NEW", "inline": True},
+                  {"name": "Package", "value": f"`{pkgname}`", "inline": True},
+              ]
+
+              if exists:
+                  status = "MODIFIED"
+                  color = 0x3498DB
+                  old_meta = parse_template(old_proc.stdout)
+                  old_ver = format_ver(old_meta)
+                  ver_display = f"`{old_ver} -> {new_ver}`" if old_ver != new_ver else f"`{new_ver}`"
+                  fields.append({"name": "Version", "value": ver_display, "inline": True})
+
+                  changed_keys = [
+                      k for k in TRACKED_KEYS
+                      if k not in ("version", "revision") and old_meta.get(k) != meta.get(k)
+                  ]
+                  if changed_keys:
+                      fields.append({
+                          "name": "Other Changes",
+                          "value": ", ".join(f"`{k}`" for k in changed_keys),
+                          "inline": False,
+                      })
+              else:
+                  status = "NEW"
+                  color = 0x2ECC71
+                  fields.append({"name": "Version", "value": f"`{new_ver}`", "inline": True})
+
+              fields.extend([
+                  {"name": "Maintainer", "value": maintainer, "inline": False},
+                  {"name": "Homepage", "value": homepage_url if homepage_url else f"`{homepage}`", "inline": False},
+              ])
 
               embed = {
                   "title": f"{status}: {pkgname}",
                   "url": homepage_url,
                   "description": short_desc or None,
                   "color": color,
-                  "fields": [
-                      {"name": "Status", "value": status, "inline": True},
-                      {"name": "Package", "value": f"`{pkgname}`", "inline": True},
-                      {"name": "Version", "value": f"`{version_str}`", "inline": True},
-                      {"name": "Maintainer", "value": maintainer, "inline": False},
-                      {"name": "Homepage", "value": homepage_url if homepage_url else f"`{homepage}`", "inline": False},
-                  ],
+                  "fields": fields,
                   "footer": {"text": f"{repo} • {path} • {after_sha[:7]}"},
               }
               embeds.append({k: v for k, v in embed.items() if v is not None})
 
-          # Discord allows up to 10 embeds per webhook message
           for i in range(0, len(embeds), 10):
               payload = {"embeds": embeds[i:i+10]}
               req = urllib.request.Request(
