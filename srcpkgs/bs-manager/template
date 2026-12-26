@@ -1,0 +1,21 @@
+# Template file for 'bs-manager'
+pkgname=bs-manager
+version=1.6.0
+revision=1
+archs="x86_64"
+hostmakedepends="rpmextract"
+depends="alsa-lib gtk+3 libnotify nss libX11 libXcomposite libXdamage libXext libXfixes libXrandr libXrender libXtst libXScrnSaver libxkbcommon libgbm"
+short_desc="Manage maps, mods and more for Beat Saber"
+maintainer="Voxy Lancat <voxythecat@gmail.com>"
+license="GPL-3.0-only"
+homepage="https://github.com/Zagrios/bs-manager"
+distfiles="https://github.com/Zagrios/bs-manager/releases/download/v${version}/bs-manager-${version}.x86_64.rpm"
+checksum=f701450bca18084904cdee2aa4abc9d8f58787375272b8eab6d83040ac30d0b2
+skip_extraction="bs-manager-${version}.x86_64.rpm"
+nostrip=yes
+noverifyrdeps=yes
+
+do_install() {
+	cd "${DESTDIR}"
+	rpmextract "${XBPS_SRCDISTDIR}/${pkgname}-${version}/bs-manager-${version}.x86_64.rpm"
+}

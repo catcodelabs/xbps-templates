@@ -1,0 +1,13 @@
+# Template file for 'aoshell'
+pkgname=aoshell
+version=0.1.4
+revision=1
+_commit=1568ac4cc4a061b1cd023aeabc7c64b4e6de22ae
+build_style=cargo
+short_desc="Script dispatcher and management utility"
+maintainer="CatCodeLabs <catcodelabs@users.noreply.github.com>"
+license="GPL-3.0-only"
+homepage="https://github.com/catcodelabs/aoshell"
+distfiles="https://github.com/catcodelabs/aoshell/archive/${_commit}.tar.gz"
+wrksrc="${pkgname}-${_commit}"
+checksum=dbf2c9ffd61b4eb75d62d21176aa682a6f0d3814fe333b4f3d28626f336b4363

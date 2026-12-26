@@ -1,0 +1,28 @@
+# Template file for 'opendeck'
+pkgname=opendeck
+version=2.5.0
+revision=1
+archs="x86_64"
+create_wrksrc=yes
+hostmakedepends="tar xz"
+depends="libwebkit2gtk41 gtk+3 libayatana-appindicator libusb hidapi"
+short_desc="Linux software for the Elgato Stream Deck"
+maintainer="Voxy Lancat <voxy@netsphere.moe>"
+license="GPL-3.0-or-later"
+homepage="https://github.com/nekename/OpenDeck"
+distfiles="https://github.com/nekename/OpenDeck/releases/download/v${version}/opendeck_${version}_amd64.deb"
+checksum=31196c5aad44f6d01df19e539e52082d4dc3dd87ce242e6522f83e7515f1b1f2
+nopie=yes
+nostrip=yes
+
+do_extract() {
+	ar x "${XBPS_SRCDISTDIR}/${pkgname}-${version}/opendeck_${version}_amd64.deb"
+	tar -xf data.tar.* -C "${wrksrc}"
+}
+
+do_install() {
+	vcopy usr /
+	if [ -d lib/udev/rules.d ]; then
+		vcopy lib/udev/rules.d/* usr/lib/udev/rules.d/
+	fi
+}

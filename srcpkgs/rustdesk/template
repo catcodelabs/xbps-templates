@@ -1,0 +1,26 @@
+# Template file for 'rustdesk'
+pkgname=rustdesk
+version=1.5.5
+revision=1
+archs="x86_64"
+hostmakedepends="tar zstd"
+short_desc="Remote desktop software"
+maintainer="Voxy Lancat <voxythecat@gmail.com>"
+license="AGPL-3.0-only"
+homepage="https://github.com/rustdesk/rustdesk"
+distfiles="https://github.com/rustdesk/rustdesk/releases/download/${version}/rustdesk-${version}-0-x86_64.pkg.tar.zst"
+checksum=f77ae8e958b41cc395b74c5f64536761e961cb19c421642fae3fd443045a3501
+skip_extraction="rustdesk-${version}-0-x86_64.pkg.tar.zst"
+nostrip=yes
+noverifyrdeps=yes
+
+do_install() {
+    tar --zstd -xf "${XBPS_SRCDISTDIR}/${pkgname}-${version}/rustdesk-${version}-0-x86_64.pkg.tar.zst" \
+        -C "${DESTDIR}" --exclude='.BUILDINFO' --exclude='.MTREE' --exclude='.PKGINFO' --exclude='.INSTALL'
+
+    vmkdir usr/lib
+    mv "${DESTDIR}/usr/share/rustdesk" "${DESTDIR}/usr/lib/rustdesk"
+
+    vmkdir usr/bin
+    ln -sf /usr/lib/rustdesk/rustdesk "${DESTDIR}/usr/bin/rustdesk"
+}

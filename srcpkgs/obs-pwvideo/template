@@ -1,0 +1,13 @@
+# Template file for 'obs-pwvideo'
+pkgname=obs-pwvideo
+version=0.2.4
+revision=1
+build_style=cmake
+hostmakedepends="pkg-config"
+makedepends="obs-devel pipewire-devel simde"
+short_desc="OBS Studio generic PipeWire video source plugin"
+maintainer="Voxy Lancat <voxy@netsphere.moe>"
+license="GPL-2.0-or-later"
+homepage="https://github.com/hoshinolina/obs-pwvideo"
+distfiles="https://github.com/hoshinolina/obs-pwvideo/archive/refs/tags/${version}.tar.gz"
+checksum=7239d08601b458b963c6e8b7be6f8a4f37a8b91506a81a873e98ef536ff3b18c

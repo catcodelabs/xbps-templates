@@ -1,0 +1,35 @@
+# Template file for 'spout2pw'
+pkgname=spout2pw
+version=0.4.5
+revision=1
+archs="x86_64"
+hostmakedepends="tar"
+short_desc="Spout2 to PipeWire bridge for Proton"
+maintainer="Voxy Lancat <voxythecat@gmail.com>"
+license="LGPL-2.1-or-later"
+homepage="https://github.com/tasokait/spout2pw"
+distfiles="
+ https://github.com/tasokait/spout2pw/releases/download/v${version}/spout2pw-bin-${version}.tar.gz
+ https://github.com/tasokait/spout2pw/archive/refs/tags/v${version}.tar.gz>spout2pw-source.tar.gz
+"
+checksum="
+ 362d6654f50303296eea2846fcca7bac31bdf2078c20138c8a9592b965f794aa
+ e02ec9bfdad28e8a292b59be2b0ccdc2539f3e601a5eac962360fedfe9a54627
+"
+skip_extraction="spout2pw-source.tar.gz"
+skiprdeps="/opt/spout2pw/spout2pw-dlls/x86_64-unix/spout2pw.so"
+depends="pipewire libdrm libgbm vulkan-loader"
+
+do_install() {
+    vmkdir opt/spout2pw
+    vcopy "${wrksrc}/spout2pw-dlls" opt/spout2pw
+    vinstall "${wrksrc}/spout2pw.inf" 644 opt/spout2pw
+    vinstall "${wrksrc}/spout2pw.sh" 755 opt/spout2pw
+
+    tar -xzf "${XBPS_SRCDISTDIR}/${pkgname}-${version}/spout2pw-source.tar.gz" \
+        --wildcards --to-stdout '*/COPYING.txt' > "${wrksrc}/COPYING.txt"
+    vlicense "${wrksrc}/COPYING.txt"
+
+    vmkdir usr/bin
+    ln -s /opt/spout2pw/spout2pw.sh "${DESTDIR}/usr/bin/spout2pw"
+}
