@@ -1,0 +1,116 @@
+name: Notify Discord on template changes
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'srcpkgs/**/template'
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Detect template changes and post to CatCodeLabs discord server
+        env:
+          WEBHOOK_URL: ${{ secrets.DISCORD_FORUM_WEBHOOK_URL }}
+          BEFORE_SHA: ${{ github.event.before }}
+          AFTER_SHA: ${{ github.sha }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "$WEBHOOK_URL" ]; then
+            echo "DISCORD_FORUM_WEBHOOK_URL not set" >&2
+            exit 1
+          fi
+
+          # handle initial push / force-push edge cases
+          if [ "$BEFORE_SHA" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$BEFORE_SHA^{commit}" 2>/dev/null; then
+            BASE_REF="${AFTER_SHA}~"
+          else
+            BASE_REF="$BEFORE_SHA"
+          fi
+
+          mapfile -t changed < <(git diff --name-only --diff-filter=AM "$BASE_REF" "$AFTER_SHA" -- 'srcpkgs/*/template')
+          if [ "${#changed[@]}" -eq 0 ]; then
+            echo "No template additions/modifications."
+            exit 0
+          fi
+
+          python3 - "$BASE_REF" "$AFTER_SHA" "$REPO" "$WEBHOOK_URL" "${changed[@]}" <<'PY'
+          import json
+          import subprocess
+          import sys
+          import urllib.request
+
+          base_ref, after_sha, repo, webhook_url, *files = sys.argv[1:]
+
+          for path in files:
+              parts = path.split("/")
+              pkg = parts[1] if len(parts) > 1 else path
+
+              # check if the file existed in base_ref
+              exists = subprocess.run(
+                  ["git", "cat-file", "-e", f"{base_ref}:{path}"],
+                  stdout=subprocess.DEVNULL,
+                  stderr=subprocess.DEVNULL,
+              ).returncode == 0
+
+              if not exists:
+                  kind = "NEW"
+                  raw = subprocess.check_output(
+                      ["git", "show", f"{after_sha}:{path}"],
+                      text=True,
+                      errors="replace",
+                  )
+                  lines = [f"+ {line}" for line in raw.splitlines()[:25]]
+                  snippet = "\n".join(lines)
+                  if len(raw.splitlines()) > 25:
+                      snippet += "\n... (truncated)"
+              else:
+                  kind = "UPDATED"
+                  diff_out = subprocess.check_output(
+                      ["git", "diff", "-U2", base_ref, after_sha, "--", path],
+                      text=True,
+                      errors="replace",
+                  )
+                  # keep only new/removed content lines
+                  interesting = [
+                      line for line in diff_out.splitlines()
+                      if (line.startswith("+") and not line.startswith("+++"))
+                      or (line.startswith("-") and not line.startswith("---"))
+                  ]
+                  snippet = "\n".join(interesting[:30]) if interesting else "(no line diff)"
+                  if len(interesting) > 30:
+                      snippet += "\n... (truncated)"
+
+              # discord and its character limit...
+              header = f"**{kind}** `{path}` in `{repo}` (`{after_sha[:7]}`)\n"
+              max_code = 1900 - len(header) - len("```diff\n\n```")
+              snippet = snippet[:max(0, max_code)]
+
+              payload = {
+                  "thread_name": f"[{kind}] {pkg} template",
+                  "content": f"{header}```diff\n{snippet}\n```",
+              }
+
+              req = urllib.request.Request(
+                  webhook_url,
+                  data=json.dumps(payload).encode("utf-8"),
+                  headers={
+                      "Content-Type": "application/json",
+                      "User-Agent": "xbps-templates-notifier/1.0",
+                  },
+                  method="POST",
+              )
+              with urllib.request.urlopen(req, timeout=15) as resp:
+                  resp.read()
+          PY
