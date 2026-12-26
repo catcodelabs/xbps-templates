@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+API_URL="https://lancat.de/from2/api.php"
+
+if [ "$#" -ne 2 ]; then
+  echo "usage: $(basename "$0") <input> <output>" >&2
+  exit 2
+fi
+
+in_file="$1"
+out_file="$2"
+
+if [ ! -f "$in_file" ]; then
+  echo "not possible: input file not found" >&2
+  exit 1
+fi
+
+tmp_body="$(mktemp)"
+tmp_hdr="$(mktemp)"
+trap 'rm -f "$tmp_body" "$tmp_hdr"' EXIT
+
+http_code="$(
+  curl -sS -D "$tmp_hdr" -o "$tmp_body" -w "%{http_code}" \
+    -F "file=@${in_file}" \
+    -F "target_name=$(basename "$out_file")" \
+    "$API_URL"
+)"
+
+if [ "$http_code" -ne 200 ] || grep -qiE '^X-From2-Error:\s*1' "$tmp_hdr"; then
+  if [ -s "$tmp_body" ]; then
+    cat "$tmp_body" >&2
+  else
+    echo "not possible" >&2
+  fi
+  exit 1
+fi
+
+mv "$tmp_body" "$out_file"
+trap - EXIT
+rm -f "$tmp_hdr"
