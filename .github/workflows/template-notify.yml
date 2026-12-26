@@ -18,7 +18,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Detect template changes and post to CatCodeLabs discord server
+      - name: Detect template changes and post embed to Discord
         env:
           WEBHOOK_URL: ${{ secrets.DISCORD_FORUM_WEBHOOK_URL }}
           BEFORE_SHA: ${{ github.event.before }}
@@ -32,7 +32,6 @@ jobs:
             exit 1
           fi
 
-          # handle initial push / force-push edge cases
           if [ "$BEFORE_SHA" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$BEFORE_SHA^{commit}" 2>/dev/null; then
             BASE_REF="${AFTER_SHA}~"
           else
@@ -47,61 +46,75 @@ jobs:
 
           python3 - "$BASE_REF" "$AFTER_SHA" "$REPO" "$WEBHOOK_URL" "${changed[@]}" <<'PY'
           import json
+          import re
           import subprocess
           import sys
           import urllib.request
 
           base_ref, after_sha, repo, webhook_url, *files = sys.argv[1:]
+          KV_RE = re.compile(r'^\s*([A-Za-z0-9_]+)=(.*)$')
 
+          def parse_template(text: str) -> dict:
+              data = {}
+              for line in text.splitlines():
+                  m = KV_RE.match(line)
+                  if not m:
+                      continue
+                  key, val = m.group(1), m.group(2).strip()
+                  if len(val) >= 2 and val[0] == val[-1] and val[0] in ('"', "'"):
+                      val = val[1:-1]
+                  data[key] = val
+              return data
+
+          def safe_url(url: str):
+              return url if url.startswith(("https://", "http://")) else None
+
+          embeds = []
           for path in files:
               parts = path.split("/")
-              pkg = parts[1] if len(parts) > 1 else path
+              fallback_pkg = parts[1] if len(parts) > 1 else path
 
-              # check if the file existed in base_ref
               exists = subprocess.run(
                   ["git", "cat-file", "-e", f"{base_ref}:{path}"],
                   stdout=subprocess.DEVNULL,
                   stderr=subprocess.DEVNULL,
               ).returncode == 0
 
-              if not exists:
-                  kind = "NEW"
-                  raw = subprocess.check_output(
-                      ["git", "show", f"{after_sha}:{path}"],
-                      text=True,
-                      errors="replace",
-                  )
-                  lines = [f"+ {line}" for line in raw.splitlines()[:25]]
-                  snippet = "\n".join(lines)
-                  if len(raw.splitlines()) > 25:
-                      snippet += "\n... (truncated)"
-              else:
-                  kind = "UPDATED"
-                  diff_out = subprocess.check_output(
-                      ["git", "diff", "-U2", base_ref, after_sha, "--", path],
-                      text=True,
-                      errors="replace",
-                  )
-                  # keep only new/removed content lines
-                  interesting = [
-                      line for line in diff_out.splitlines()
-                      if (line.startswith("+") and not line.startswith("+++"))
-                      or (line.startswith("-") and not line.startswith("---"))
-                  ]
-                  snippet = "\n".join(interesting[:30]) if interesting else "(no line diff)"
-                  if len(interesting) > 30:
-                      snippet += "\n... (truncated)"
+              status = "MODIFIED" if exists else "NEW"
+              color = 0x3498DB if exists else 0x2ECC71
 
-              # discord and its character limit...
-              header = f"**{kind}** `{path}` in `{repo}` (`{after_sha[:7]}`)\n"
-              max_code = 1900 - len(header) - len("```diff\n\n```")
-              snippet = snippet[:max(0, max_code)]
+              raw = subprocess.check_output(
+                  ["git", "show", f"{after_sha}:{path}"],
+                  text=True,
+                  errors="replace",
+              )
+              meta = parse_template(raw)
+              pkgname = meta.get("pkgname", fallback_pkg)
+              version = meta.get("version", "unknown")
+              revision = meta.get("revision")
+              version_str = f"{version}_{revision}" if revision else version
+              maintainer = meta.get("maintainer", "unknown")
+              homepage = meta.get("homepage", "none")
+              short_desc = meta.get("short_desc", "")
 
-              payload = {
-                  "thread_name": f"[{kind}] {pkg} template",
-                  "content": f"{header}```diff\n{snippet}\n```",
+              embed = {
+                  "title": f"{status}: {pkgname}",
+                  "description": short_desc or None,
+                  "color": color,
+                  "fields": [
+                      {"name": "Status", "value": status, "inline": True},
+                      {"name": "Package", "value": f"`{pkgname}`", "inline": True},
+                      {"name": "Version", "value": f"`{version_str}`", "inline": True},
+                      {"name": "Maintainer", "value": maintainer, "inline": False},
+                      {"name": "Homepage", "value": f"[{homepage}]({homepage})" if safe_url(homepage) else f"`{homepage}`", "inline": False},
+                  ],
+                  "footer": {"text": f"{repo} • {path} • {after_sha[:7]}"},
               }
+              embeds.append({k: v for k, v in embed.items() if v is not None})
 
+          # Discord allows up to 10 embeds per webhook message
+          for i in range(0, len(embeds), 10):
+              payload = {"embeds": embeds[i:i+10]}
               req = urllib.request.Request(
                   webhook_url,
                   data=json.dumps(payload).encode("utf-8"),
