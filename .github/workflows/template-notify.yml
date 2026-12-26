@@ -95,10 +95,12 @@ jobs:
               version_str = f"{version}_{revision}" if revision else version
               maintainer = meta.get("maintainer", "unknown")
               homepage = meta.get("homepage", "none")
+              homepage_url = safe_url(homepage)
               short_desc = meta.get("short_desc", "")
 
               embed = {
                   "title": f"{status}: {pkgname}",
+                  "url": homepage_url,
                   "description": short_desc or None,
                   "color": color,
                   "fields": [
@@ -106,7 +108,7 @@ jobs:
                       {"name": "Package", "value": f"`{pkgname}`", "inline": True},
                       {"name": "Version", "value": f"`{version_str}`", "inline": True},
                       {"name": "Maintainer", "value": maintainer, "inline": False},
-                      {"name": "Homepage", "value": f"[{homepage}]({homepage})" if safe_url(homepage) else f"`{homepage}`", "inline": False},
+                      {"name": "Homepage", "value": homepage_url if homepage_url else f"`{homepage}`", "inline": False},
                   ],
                   "footer": {"text": f"{repo} • {path} • {after_sha[:7]}"},
               }
