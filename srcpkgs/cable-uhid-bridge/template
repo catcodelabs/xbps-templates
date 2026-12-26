@@ -1,0 +1,29 @@
+# Template file for 'cable-uhid-bridge'
+pkgname=cable-uhid-bridge
+version=0.1.3
+revision=1
+build_style=cargo
+hostmakedepends="pkg-config clang llvm21-devel llvm"
+makedepends="dbus-devel libxkbcommon-devel openssl-devel"
+short_desc="Cross-device WebAuthn / Passkey daemon via caBLE v2 over /dev/uhid"
+maintainer="Voxy Lancat <thatcatvoxy@gmail.com>"
+license="MIT, Apache-2.0"
+homepage="https://github.com/baseman70/cable-uhid-bridge"
+distfiles="https://github.com/baseman70/cable-uhid-bridge/archive/refs/tags/v${version}.tar.gz"
+checksum=8974d791fc615907fe4c09ad9828415a37e7d5c88c36251f0075ec1f098b8781
+
+pre_build() {
+    export LIBCLANG_PATH="/usr/lib/llvm/21/lib"
+}
+
+post_install() {
+    # Install the udev rule so unprivileged users can access /dev/uhid
+    vmkdir usr/lib/udev/rules.d
+    cat <<EOF > "${DESTDIR}/usr/lib/udev/rules.d/70-uhid.rules"
+KERNEL=="uhid", TAG+="uaccess"
+EOF
+
+    # Install licenses
+    vlicense LICENSE-MIT
+    vlicense LICENSE-APACHE
+}
