@@ -1,0 +1,56 @@
+# Template file for 'lifaco'
+pkgname=lifaco
+version=2.0.1
+revision=3
+archs="x86_64"
+create_wrksrc=yes
+nostrip=yes
+depends="coreutils sed"
+short_desc="Linux fan control with curves, profiles and calibration"
+maintainer="Voxy Lancat <thatcatvoxy@gmail.com>"
+license="MIT"
+homepage="https://github.com/SloppyHenry/LiFaCo"
+distfiles="https://github.com/SloppyHenry/LiFaCo/releases/download/v${version}/LiFaCo-x86_64.AppImage"
+checksum=cb46e8b5582a422af0c8fc1fb66c180813938ac0aa614bc79be398fbfd642357
+skip_extraction="LiFaCo-x86_64.AppImage"
+
+do_extract() {
+	local appimage="${XBPS_SRCDISTDIR}/${pkgname}-${version}/LiFaCo-x86_64.AppImage"
+	cp "${appimage}" "${wrksrc}/"
+	chmod +x "${wrksrc}/LiFaCo-x86_64.AppImage"
+	cd "${wrksrc}"
+	./LiFaCo-x86_64.AppImage --appimage-extract
+}
+
+do_install() {
+	local appdir="${wrksrc}/squashfs-root"
+
+	vmkdir opt/lifaco
+	cp -a "${appdir}/." "${DESTDIR}/opt/lifaco/"
+
+	vinstall "${appdir}/io.github.fancontrol_linux.desktop" 644 \
+		usr/share/applications
+	vinstall "${appdir}/io.github.fancontrol_linux.svg" 644 \
+		usr/share/icons/hicolor/scalable/apps
+
+	# Keep .desktop Exec= in sync if you rename the symlink from fancontrol-linux to lifaco
+	sed -i 's|^Exec=fancontrol-linux|Exec=lifaco|' \
+		"${DESTDIR}/usr/share/applications/io.github.fancontrol_linux.desktop"
+
+	vmkdir usr/bin
+	ln -s /opt/lifaco/AppRun "${DESTDIR}/usr/bin/lifaco"
+
+	cat > "${DESTDIR}/usr/bin/lifacoctl" <<'EOF'
+#!/bin/sh
+exec /opt/lifaco/AppRun --ctl "$@"
+EOF
+	chmod 755 "${DESTDIR}/usr/bin/lifacoctl"
+
+	vmkdir etc/sv/lifaco
+	cat > "${DESTDIR}/etc/sv/lifaco/run" <<'EOF'
+#!/bin/sh
+exec 2>&1
+exec /opt/lifaco/AppRun --daemon
+EOF
+	chmod 755 "${DESTDIR}/etc/sv/lifaco/run"
+}
