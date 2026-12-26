@@ -22,7 +22,7 @@ makedepends="$(vopt_if luajit LuaJIT-devel) fdk-aac-devel
  simde rnnoise-devel asio qrcodegencpp-devel $(vopt_if nvenc nv-codec-headers) websocketpp"
 depends="xset xdg-desktop-portal"
 short_desc="Open Broadcaster Software"
-maintainer="lemmi <lemmi@nerd2nerd.org>"
+maintainer="lemmi <lemmi@nerd2nerd.org>, Voxy Lancat <thatcatvoxy@gmail.com>"
 license="GPL-2.0-or-later"
 homepage="https://obsproject.com"
 changelog="https://github.com/obsproject/obs-studio/releases"
