@@ -1,0 +1,39 @@
+# Template file for 'qrcodegencpp'
+pkgname=qrcodegencpp
+version=1.8.0
+revision=1
+build_wrksrc="cpp"
+build_style=gnu-makefile
+short_desc="High-quality QR Code generator library in C++"
+maintainer="Voxy Lancat <voxy@netsphere.moe>"
+license="MIT"
+homepage="https://www.nayuki.io/page/qr-code-generator-library"
+distfiles="https://codeload.github.com/nayuki/QR-Code-generator/tar.gz/refs/tags/v${version}>QR-Code-generator-${version}.tar.gz"
+checksum=2ec0a4d33d6f521c942eeaf473d42d5fe139abcfa57d2beffe10c5cf7d34ae60
+shlib_provides="libqrcodegencpp.so.1"
+do_build() {
+	make ${makejobs} CC="$CC" CXX="$CXX" CXXFLAGS="$CXXFLAGS -fPIC" libqrcodegencpp.a
+	"$CXX" $CXXFLAGS $LDFLAGS -shared -Wl,-soname,libqrcodegencpp.so.1 \
+		-o libqrcodegencpp.so.1.8.0 qrcodegen.o
+	ln -sf libqrcodegencpp.so.1.8.0 libqrcodegencpp.so.1
+	ln -sf libqrcodegencpp.so.1 libqrcodegencpp.so
+}
+
+do_install() {
+	vmkdir usr/lib
+	vmkdir usr/include/qrcodegen
+	vinstall qrcodegen.hpp 644 usr/include/qrcodegen
+	vinstall libqrcodegencpp.a 644 usr/lib
+	vcopy "libqrcodegencpp.so*" usr/lib
+	vlicense ../Readme.markdown
+}
+
+qrcodegencpp-devel_package() {
+	short_desc+=" - development files"
+	depends="${sourcepkg}>=${version}_${revision}"
+	pkg_install() {
+		vmove usr/include
+		vmove "usr/lib/*.a"
+		vmove "usr/lib/*.so"
+	}
+}
