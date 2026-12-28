@@ -1,0 +1,17 @@
+# Template file for 'obs-text-pthread'
+pkgname=obs-text-pthread
+version=3.0.1
+revision=1
+build_style=cmake
+configure_args="-DLINUX_PORTABLE=OFF -DINSTALL_LICENSE_FILES=OFF
+ -DCMAKE_INSTALL_LIBDIR=lib"
+hostmakedepends="pkg-config"
+makedepends="obs-devel simde pango-devel libpng-devel"
+depends="obs"
+short_desc="Pthread-based text source plugin for OBS Studio"
+maintainer="Voxy Lancat <thatcatvoxy@gmail.com>"
+license="GPL-2.0-only"
+homepage="https://github.com/norihiro/obs-text-pthread"
+changelog="https://github.com/norihiro/obs-text-pthread/releases"
+distfiles="https://github.com/norihiro/obs-text-pthread/archive/refs/tags/$version.tar.gz"
+checksum=8840127432b4be48ead2904c939c0748b84d8e3d51ad8059f9d1a123403e7721

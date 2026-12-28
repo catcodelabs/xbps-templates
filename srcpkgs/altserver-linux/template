@@ -1,0 +1,43 @@
+# Template file for 'altserver-linux'
+pkgname=altserver-linux
+version=2026.11.05
+revision=1
+archs="x86_64 aarch64 armv7l i686"
+create_wrksrc=yes
+depends="avahi avahi-compat-libs usbmuxd libimobiledevice python3"
+short_desc="Linux server for AltStore app installation and refresh"
+maintainer="Voxy Lancat <thatcatvoxy@gmail.com>"
+license="AGPL-3.0-only"
+homepage="https://github.com/jaakkopalvaila/AltServer-Linux"
+changelog="https://raw.githubusercontent.com/jaakkopalvaila/AltServer-Linux/ng/README-NG.md"
+nostrip=yes
+
+case "$XBPS_TARGET_MACHINE" in
+x86_64)
+	_asset=AltServer-x86_64
+	checksum=8d34e45ce68801ef93be25d304efb424a2325341be5235d651c36d118151a29a
+	;;
+aarch64)
+	_asset=AltServer-aarch64
+	checksum=f6651711241685809ba01c24c893a2fb3061e8973c81ceb6605f91050ae2cbd2
+	;;
+armv7l)
+	_asset=AltServer-armv7
+	checksum=1620c41252d879ea38ae8eedafaaaab364b38eb0a1b38e990584b8c2d64adc1a
+	;;
+i686)
+	_asset=AltServer-i586
+	checksum=7c0f3c7f38347c8d0f90292fd71d8148083aaada994ef46bee9250d3a7d55690
+	;;
+*)
+	broken="No prebuilt binary is available for this target"
+	;;
+esac
+
+distfiles="https://github.com/jaakkopalvaila/AltServer-Linux/releases/download/ng-${version//./-}/${_asset}"
+skip_extraction="${_asset}"
+
+do_install() {
+	vbin "${XBPS_SRCDISTDIR}/${pkgname}-${version}/${_asset}" altserver
+	vlicense "${FILESDIR}/LICENSE"
+}
