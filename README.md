@@ -3,11 +3,11 @@
 
 Custom Void Linux `xbps-src` templates maintained by [CatCodeLabs](https://github.com/catcodelabs).
 
-This repository holds a mix of packages for CatCodeLabs projects and third-party software packaged or modified for personal use, synced automatically from a local `void-packages` tree via `xbps-reposync`.
+This repository holds a mix of packages for CatCodeLabs projects and third-party software packaged or modified for personal use, synced automatically from a local `void-packages` tree via a Bash script.
 
 ## Contents
 
-* **CatCodeLabs packages:** Tools and utilities developed under CatCodeLabs (such as `svctl`, `aoshell`, etc.).
+* **CatCodeLabs packages:** Tools and utilities developed under CatCodeLabs (such as `aoshell` and eventually `puyo`.).
 * **Third-party packages:** Custom templates and local overrides for upstream software (such as `firebot`, `opendeck`, `obs-pwvideo`, `spout2pw`, `gpu-screen-recorder`, and more).
 
 Each package directory includes its `template` along with any required `INSTALL`/`REMOVE` hooks, `files/`, or `patches/`.
