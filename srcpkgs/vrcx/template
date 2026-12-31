@@ -1,7 +1,7 @@
 # Template file for 'vrcx'
 pkgname=vrcx
 version=2026.11.14
-revision=1
+revision=2
 archs="x86_64 aarch64"
 build_style=fetch
 depends="alsa-lib gtk+3 libnotify nss libXtst libXScrnSaver xdg-utils"
@@ -30,33 +30,16 @@ do_install() {
 	"./VRCX_${version}_${_arch}.AppImage" --appimage-extract
 
 	vmkdir usr/lib/vrcx
-	cp -a squashfs-root/. "$DESTDIR/usr/lib/vrcx/"
+	cp -a squashfs-root/. "${DESTDIR}/usr/lib/vrcx/"
 
 	# drop foreign-arch native module so xbps-src doesnt complain about it
 	case "$XBPS_TARGET_MACHINE" in
-		x86_64) rm -rf "$DESTDIR/usr/lib/vrcx/resources/app.asar.unpacked/node_modules/node-api-dotnet/linux-arm64" ;;
-		aarch64) rm -rf "$DESTDIR/usr/lib/vrcx/resources/app.asar.unpacked/node_modules/node-api-dotnet/linux-x64" ;;
+		x86_64) rm -rf "${DESTDIR}/usr/lib/vrcx/resources/app.asar.unpacked/node_modules/node-api-dotnet/linux-arm64" ;;
+		aarch64) rm -rf "${DESTDIR}/usr/lib/vrcx/resources/app.asar.unpacked/node_modules/node-api-dotnet/linux-x64" ;;
 	esac
 
-	vmkdir usr/bin
-	cat > "$DESTDIR/usr/bin/vrcx" <<'EOF'
-#!/bin/sh
-exec /usr/lib/vrcx/AppRun "$@"
-EOF
-	chmod 755 "$DESTDIR/usr/bin/vrcx"
-
-	vmkdir usr/share/applications
-	cat > "$DESTDIR/usr/share/applications/vrcx.desktop" <<'EOF'
-[Desktop Entry]
-Name=VRCX
-Comment=Friendship management tool for VRChat
-Exec=vrcx
-Icon=vrcx
-Terminal=false
-Type=Application
-Categories=Utility;
-MimeType=x-scheme-handler/vrcx;
-EOF
-
-	vinstall squashfs-root/VRCX.png 644 usr/share/pixmaps vrcx.png
+	vbin "${FILESDIR}/vrcx.sh" vrcx
+	vinstall "${FILESDIR}/vrcx.desktop" 0644 usr/share/applications
+	vinstall squashfs-root/VRCX.png 0644 usr/share/pixmaps vrcx.png
+	vlicense "${FILESDIR}/LICENSE"
 }

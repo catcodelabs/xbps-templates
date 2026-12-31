@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=VRCX
+Comment=Friendship management tool for VRChat
+Exec=vrcx
+Icon=vrcx
+Terminal=false
+Type=Application
+Categories=Utility;
+MimeType=x-scheme-handler/vrcx;

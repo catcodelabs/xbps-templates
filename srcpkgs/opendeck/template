@@ -1,6 +1,6 @@
 # Template file for 'opendeck'
 pkgname=opendeck
-version=2.5.0
+version=2.14.4
 revision=1
 archs="x86_64"
 create_wrksrc=yes
@@ -11,7 +11,7 @@ maintainer="Voxy Lancat <thatcatvoxy@gmail.com>"
 license="GPL-3.0-or-later"
 homepage="https://github.com/nekename/OpenDeck"
 distfiles="https://github.com/nekename/OpenDeck/releases/download/v${version}/opendeck_${version}_amd64.deb"
-checksum=31196c5aad44f6d01df19e539e52082d4dc3dd87ce242e6522f83e7515f1b1f2
+checksum=d42744fc026d6c06cf04371a95d5585fdac0ec3e6e53188e6def4ebd57e20322
 nopie=yes
 nostrip=yes
 

@@ -1,14 +1,16 @@
 # Template file for 'cats'
 pkgname=cats
-version=2.1.4
-revision=1
-short_desc="Clever Alternative Terminal Search; An interactive terminal wrapper with a cat-themed UI for Linux package managers"
+version=2.2.0
+revision=2
+short_desc="Cat-themed interactive terminal wrapper for Linux package managers"
 maintainer="Lunay Lancat <lunaylancat@outlook.de>, Voxy Lancat <thatcatvoxy@gmail.com>"
-license="custom:unknown"
+license="custom:none"
 homepage="https://github.com/lunaylancat/cats"
 distfiles="https://raw.githubusercontent.com/lunaylancat/cats/main/cats"
 checksum=42a7522848b81c93bd798141b6a0ba61cfcb0c22d3d01eccb2a37b57bd0ee5a3
 
+skip_extraction="cats"
+
 do_install() {
-	vbin cats
+	vbin "${XBPS_SRCDISTDIR}/${pkgname}-${version}/cats" cats
 }

@@ -3,8 +3,8 @@ pkgname=porthole
 version=4.0.0
 revision=1
 build_style=cargo
-configure_args="--locked --package porthole-app --bin porthole --no-default-features --features gui,addons"
-hostmakedepends="git rustup pkg-config clang cmake"
+configure_args="--package porthole-app --bin porthole --no-default-features --features gui,addons"
+hostmakedepends="git pkg-config clang cmake"
 makedepends="alsa-lib-devel dbus-devel libX11-devel libXcursor-devel libXi-devel
  libXrandr-devel libxcb-devel libxkbcommon-devel MesaLib-devel openssl-devel
  vulkan-loader-devel wayland-devel"
@@ -13,9 +13,6 @@ short_desc="Local port sharing for multiplayer games"
 maintainer="Voxy Lancat <thatcatvoxy@gmail.com>"
 license="GPL-3.0-or-later, custom:Porthole-Assets"
 homepage="https://github.com/SeStudio/porthole"
-# Replace with the SHA256 of the v4.0.0 archive if switching to distfiles,
-# or leave empty when using a custom do_fetch() with git.
-checksum=""
 
 # Custom fetch is needed because the repo uses git submodules
 do_fetch() {
@@ -24,18 +21,17 @@ do_fetch() {
 }
 
 pre_build() {
-	rustup toolchain install nightly-2026-07-12 --profile minimal
-	export RUSTUP_TOOLCHAIN=nightly-2026-07-12
+	export RUSTC_BOOTSTRAP=1
 }
 
 do_install() {
 	vbin "target/${RUST_TARGET}/release/porthole"
-	vinstall "target/${RUST_TARGET}/release/libsteam_api.so" 0755 usr/bin
-	vinstall "target/${RUST_TARGET}/release/porthole-firewall.sh" 0755 usr/bin
+	vbin "target/${RUST_TARGET}/release/porthole-firewall.sh" porthole-firewall.sh
+	vinstall "target/${RUST_TARGET}/release/libsteam_api.so" 0755 usr/lib/porthole
 	vinstall crates/porthole-app/assets/icon.png 0644 \
 		usr/share/icons/hicolor/256x256/apps org.sestudio.porthole.png
 	vinstall packaging/org.sestudio.porthole.desktop 0644 usr/share/applications
 	vlicense LICENSE
-	vlicense LICENSE-ASSETS
-	vlicense crates/porthole-app/assets/third-party-licenses.txt
+	vinstall LICENSE-ASSETS 0644 "usr/share/licenses/${pkgname}"
+	vinstall crates/porthole-app/assets/third-party-licenses.txt 0644 "usr/share/licenses/${pkgname}"
 }

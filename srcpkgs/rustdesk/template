@@ -1,7 +1,7 @@
 # Template file for 'rustdesk'
 pkgname=rustdesk
 version=1.5.5
-revision=1
+revision=3
 archs="x86_64"
 hostmakedepends="tar zstd"
 short_desc="Remote desktop software"
@@ -15,12 +15,11 @@ nostrip=yes
 noverifyrdeps=yes
 
 do_install() {
-    tar --zstd -xf "${XBPS_SRCDISTDIR}/${pkgname}-${version}/rustdesk-${version}-0-x86_64.pkg.tar.zst" \
-        -C "${DESTDIR}" --exclude='.BUILDINFO' --exclude='.MTREE' --exclude='.PKGINFO' --exclude='.INSTALL'
+	tar --zstd -xf "${XBPS_SRCDISTDIR}/${pkgname}-${version}/rustdesk-${version}-0-x86_64.pkg.tar.zst" \
+		-C "${DESTDIR}" --exclude='.BUILDINFO' --exclude='.MTREE' --exclude='.PKGINFO' --exclude='.INSTALL'
 
-    vmkdir usr/lib
-    mv "${DESTDIR}/usr/share/rustdesk" "${DESTDIR}/usr/lib/rustdesk"
+	vmkdir usr/lib
+	mv "${DESTDIR}/usr/share/rustdesk" "${DESTDIR}/usr/lib/rustdesk"
 
-    vmkdir usr/bin
-    ln -sf /usr/lib/rustdesk/rustdesk "${DESTDIR}/usr/bin/rustdesk"
+	vbin "${FILESDIR}/rustdesk.sh" rustdesk
 }

@@ -1,6 +1,6 @@
 # Template file for 'gpu-screen-recorder-ui'
 pkgname=gpu-screen-recorder-ui
-version=2.0.1
+version=2.0.6
 revision=1
 build_style=meson
 hostmakedepends="pkg-config meson desktop-file-utils wayland-devel"
@@ -13,7 +13,7 @@ maintainer="cherrybtw <cherrybtw@proton.me>"
 license="BSD-2-Clause, GPL-3.0-only, CC-BY-SA-3.0, CC0-1.0, CC-BY-4.0, MIT, HPND"
 homepage="https://git.dec05eba.com/gpu-screen-recorder-ui/about"
 distfiles="https://dec05eba.com/snapshot/gpu-screen-recorder-ui.git.${version}.tar.gz"
-checksum=86b77ded6cdd248c7f6d908339e996c70144105af12a3ad78747d4765cb1c40c
+checksum=2234a6876a97cc82db74222cab556d1850a39172545c49f327f8345e4e944537
 
 post_patch() {
 	vsed -i "s/meson.add_install_script/# meson.add_install_script/" meson.build
