@@ -1,0 +1,13 @@
+#!/bin/sh
+set -eu
+
+datadir="${XDG_DATA_HOME:-"$HOME/.local/share"}/atlauncher"
+mkdir -p "$datadir"
+
+export _JAVA_AWT_WM_NONREPARENTING="${_JAVA_AWT_WM_NONREPARENTING:-1}"
+
+exec java -Dawt.useSystemAAFontSettings=on -Dswing.aatext=true \
+	-jar /usr/share/atlauncher/ATLauncher.jar \
+	--working-dir="$datadir" \
+	--no-launcher-update \
+	"$@"

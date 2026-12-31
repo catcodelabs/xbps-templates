@@ -1,8 +1,9 @@
+# Template file for 'atlauncher'
 pkgname=atlauncher
 version=3.4.44.0
-revision=1
+revision=4
 build_style=fetch
-hostmakedepends=""
+hostmakedepends="unzip"
 depends="openjdk17-jre xrandr"
 short_desc="Minecraft modpack launcher"
 maintainer="Voxy Lancat <thatcatvoxy@gmail.com>"
@@ -13,41 +14,9 @@ checksum=9722f0a9f39e26e4575938ee7a01469e33dcc6456e51116f8625e4aa3448cf40
 
 do_install() {
 	vinstall "${wrksrc}/ATLauncher-${version}.jar" 644 usr/share/atlauncher ATLauncher.jar
+	vbin "${FILESDIR}/atlauncher"
+	vinstall "${FILESDIR}/atlauncher.desktop" 644 usr/share/applications
 
-	vmkdir usr/bin
-		cat > "${DESTDIR}/usr/bin/atlauncher" <<'EOF'
-#!/bin/sh
-set -eu
-
-datadir="${XDG_DATA_HOME:-"$HOME/.local/share"}/atlauncher"
-mkdir -p "$datadir"
-
-jar="$datadir/ATLauncher.jar"
-packaged_jar=/usr/share/atlauncher/ATLauncher.jar
-
-if ! cmp -s "$packaged_jar" "$jar"; then
-	tmp="$datadir/.ATLauncher.jar.$$"
-	trap 'rm -f "$tmp"' EXIT HUP INT TERM
-	cp "$packaged_jar" "$tmp"
-	chmod 644 "$tmp"
-	mv -f "$tmp" "$jar"
-	trap - EXIT HUP INT TERM
-fi
-
-cd "$datadir"
-exec java -Dawt.useSystemAAFontSettings=on -Dswing.aatext=true \
-	-jar "$jar" "$@"
-EOF
-	chmod 755 "${DESTDIR}/usr/bin/atlauncher"
-
-	vmkdir usr/share/applications
-	cat > "${DESTDIR}/usr/share/applications/atlauncher.desktop" <<'EOF'
-[Desktop Entry]
-Type=Application
-Name=ATLauncher
-Comment=A launcher for Minecraft modpacks
-Exec=atlauncher
-Categories=Game;
-Terminal=false
-EOF
+	unzip -p "${wrksrc}/ATLauncher-${version}.jar" assets/image/icon.png > "${wrksrc}/atlauncher.png"
+	vinstall "${wrksrc}/atlauncher.png" 644 usr/share/pixmaps atlauncher.png
 }
