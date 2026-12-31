@@ -1,5 +1,5 @@
 pkgname=atlauncher
-version=3.4.43.1
+version=3.4.44.0
 revision=1
 build_style=fetch
 hostmakedepends=""
@@ -9,7 +9,7 @@ maintainer="Voxy Lancat <thatcatvoxy@gmail.com>"
 license="GPL-3.0-only"
 homepage="https://atlauncher.com"
 distfiles="https://github.com/ATLauncher/ATLauncher/releases/download/v${version}/ATLauncher-${version}.jar"
-checksum=dd207cdc7186487b78519d499399a31143e51bf692d475f7593fa429cbb861e8
+checksum=9722f0a9f39e26e4575938ee7a01469e33dcc6456e51116f8625e4aa3448cf40
 
 do_install() {
 	vinstall "${wrksrc}/ATLauncher-${version}.jar" 644 usr/share/atlauncher ATLauncher.jar
