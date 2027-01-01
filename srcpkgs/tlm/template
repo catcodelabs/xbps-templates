@@ -1,0 +1,18 @@
+# Template file for 'tlm'
+pkgname=tlm
+version=0.5.0
+revision=1
+archs="x86_64"
+short_desc="TruckersMP Launcher Manager"
+maintainer="Voxy Lancat <thatcatvoxy@gmail.com>"
+license="AGPL-3.0-or-later"
+homepage="https://github.com/3ventic/tlm"
+distfiles="https://github.com/3ventic/tlm/releases/download/v${version}/tlm-x86_64-unknown-linux-gnu"
+checksum=4fb1aa21ee427863641c2cc296a89c2fe15c0ae9b6cce9e999cc5324a5bfb57e
+skip_extraction="tlm-x86_64-unknown-linux-gnu"
+nostrip=yes
+
+do_install() {
+	vbin "${XBPS_SRCDISTDIR}/${pkgname}-${version}/tlm-x86_64-unknown-linux-gnu" tlm
+	vlicense "${FILESDIR}/LICENSE"
+}
