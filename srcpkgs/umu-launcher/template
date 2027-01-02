@@ -1,0 +1,31 @@
+# Template file for 'umu-launcher'
+pkgname=umu-launcher
+version=1.4.4
+revision=1
+build_style=gnu-makefile
+build_helper="rust"
+hostmakedepends="python3 python3-build python3-installer hatchling
+ python3-setuptools python3-wheel scdoc cargo rust"
+makedepends="python3-devel"
+depends="python3 python3-pyzstd python3-truststore python3-urllib3
+ python3-xlib python3-xxhash"
+short_desc="Unified Linux Wine Game Launcher"
+maintainer="Voxy Lancat <thatcatvoxy@gmail.com>"
+license="GPL-3.0-only"
+homepage="https://github.com/Open-Wine-Components/umu-launcher"
+changelog="https://github.com/Open-Wine-Components/umu-launcher/releases"
+distfiles="https://github.com/Open-Wine-Components/umu-launcher/archive/refs/tags/${version}.tar.gz"
+checksum=19767e226b0b937b1dcdcd00282eb31d1a7bb42ee01d54f6dae78e44ab8e3284
+
+do_configure() {
+	./configure.sh --prefix=/usr --use-system-pyzstd --use-system-urllib
+}
+
+do_build() {
+	make ${makejobs}
+}
+
+do_install() {
+	make ${makejobs} DESTDIR="${DESTDIR}" install
+	vinstall packaging/umu-launcher.desktop 0644 usr/share/applications umu-launcher.desktop
+}
